@@ -1,5 +1,7 @@
 # Math Master
 
+[![Tests](https://github.com/EduardoSDV/math-master/actions/workflows/tests.yml/badge.svg)](https://github.com/EduardoSDV/math-master/actions/workflows/tests.yml)
+
 A website that solves equations, derivatives, integrals and limits, and draws graphs.
 
 ![Two functions drawn in the grapher](docs/graph.png)
