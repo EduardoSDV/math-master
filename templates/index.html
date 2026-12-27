@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Math Master – Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<section class="text-center py-20 relative">
+  <!-- Background glow -->
+  <div class="absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-10"
+         style="background: radial-gradient(circle, #6366f1, transparent 70%);">
+    </div>
+  </div>
+
+  <div class="inline-flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/20 rounded-full px-4 py-1.5 text-indigo-400 text-sm font-medium mb-6">
+    <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+    Powered by SymPy + Plotly
+  </div>
+
+  <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+    <span class="gradient-text">Math Master</span>
+  </h1>
+  <p class="text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+    Solve equations, compute derivatives and integrals, and visualize
+    functions — all with step-by-step explanations and interactive graphs.
+  </p>
+
+  <div class="flex flex-wrap justify-center gap-4">
+    <a href="/solve/" class="btn-primary px-8 py-3.5 rounded-xl font-semibold text-white text-sm">
+      Open Solver →
+    </a>
+    <a href="/graph/" class="px-8 py-3.5 rounded-xl font-semibold text-slate-300 text-sm border border-slate-600 hover:border-indigo-500 hover:text-indigo-400 transition">
+      Open Grapher →
+    </a>
+  </div>
+</section>
+
+
+<!-- ── Feature cards ─────────────────────────────────────────────────── -->
+<section class="py-16">
+  <h2 class="text-3xl font-bold text-center mb-12 text-slate-200">Everything you need</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- Equation Solver -->
+    <div class="glass rounded-2xl p-6 hover:border-indigo-500/40 transition-all duration-300 group">
+      <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-4 group-hover:bg-indigo-500/30 transition">
+        <span class="text-indigo-400 text-xl font-bold">x²</span>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-100 mb-2">Equation Solver</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Solve algebraic, trigonometric, and polynomial equations with
+        full step-by-step breakdowns. Supports single and multi-variable expressions.
+      </p>
+      <a href="/solve/" class="mt-4 inline-flex items-center gap-1 text-indigo-400 text-sm font-medium hover:gap-2 transition-all">
+        Try it <span>→</span>
+      </a>
+    </div>
+
+    <!-- Derivative -->
+    <div class="glass rounded-2xl p-6 hover:border-purple-500/40 transition-all duration-300 group">
+      <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4 group-hover:bg-purple-500/30 transition">
+        <span class="text-purple-400 text-xl font-bold">d/dx</span>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-100 mb-2">Differentiation</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Compute symbolic derivatives of any function using chain, product,
+        and quotient rules. Results are simplified automatically.
+      </p>
+      <a href="/solve/?mode=derivative" class="mt-4 inline-flex items-center gap-1 text-purple-400 text-sm font-medium hover:gap-2 transition-all">
+        Try it <span>→</span>
+      </a>
+    </div>
+
+    <!-- Integral -->
+    <div class="glass rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 group">
+      <div class="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-4 group-hover:bg-cyan-500/30 transition">
+        <span class="text-cyan-400 text-xl font-bold">∫</span>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-100 mb-2">Integration</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Evaluate indefinite integrals symbolically. Handles polynomials,
+        trig functions, exponentials, and more.
+      </p>
+      <a href="/solve/?mode=integral" class="mt-4 inline-flex items-center gap-1 text-cyan-400 text-sm font-medium hover:gap-2 transition-all">
+        Try it <span>→</span>
+      </a>
+    </div>
+
+    <!-- Graph Visualizer -->
+    <div class="glass rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 group">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center mb-4 group-hover:bg-emerald-500/30 transition">
+        <span class="text-emerald-400 text-xl">📈</span>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-100 mb-2">Graph Visualizer</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Plot multiple functions on the same interactive canvas. Pan, zoom,
+        and explore functions in real-time.
+      </p>
+      <a href="/graph/" class="mt-4 inline-flex items-center gap-1 text-emerald-400 text-sm font-medium hover:gap-2 transition-all">
+        Try it <span>→</span>
+      </a>
+    </div>
+
+    <!-- Simplify -->
+    <div class="glass rounded-2xl p-6 hover:border-yellow-500/40 transition-all duration-300 group">
+      <div class="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center mb-4 group-hover:bg-yellow-500/30 transition">
+        <span class="text-yellow-400 text-xl font-bold">≡</span>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-100 mb-2">Simplification</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Factor, expand, and simplify complex expressions automatically.
+        Great for cleaning up intermediate steps.
+      </p>
+      <a href="/solve/?mode=simplify" class="mt-4 inline-flex items-center gap-1 text-yellow-400 text-sm font-medium hover:gap-2 transition-all">
+        Try it <span>→</span>
+      </a>
+    </div>
+
+    <!-- Export -->
+    <div class="glass rounded-2xl p-6 hover:border-rose-500/40 transition-all duration-300 group">
+      <div class="w-12 h-12 rounded-xl bg-rose-500/20 flex items-center justify-center mb-4 group-hover:bg-rose-500/30 transition">
+        <span class="text-rose-400 text-xl">⬇</span>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-100 mb-2">Export</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Download graphs as PNG or SVG for use in reports and presentations.
+        Print solutions directly from the browser.
+      </p>
+      <span class="mt-4 inline-flex items-center gap-1 text-rose-400 text-sm font-medium">
+        Available in Grapher
+      </span>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ── Quick-start examples ──────────────────────────────────────────── -->
+<section class="py-10 pb-20">
+  <h2 class="text-2xl font-bold text-center mb-8 text-slate-200">Quick examples</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+    {% for ex in examples %}
+    <a href="/solve/?equation={{ ex.eq }}&mode={{ ex.mode }}&solve_for={{ ex.var }}&auto=1"
+       class="glass rounded-xl p-4 flex items-start gap-4 hover:border-indigo-500/40 transition group">
+      <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400 flex-shrink-0 text-sm font-bold">{{ ex.icon }}</div>
+      <div>
+        <p class="text-slate-200 text-sm font-medium group-hover:text-indigo-300 transition">{{ ex.label }}</p>
+        <p class="text-slate-500 text-xs mt-0.5 font-mono">{{ ex.eq }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

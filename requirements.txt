@@ -1,0 +1,4 @@
+django>=4.2,<5.0
+sympy>=1.12
+numpy>=1.26
+plotly>=5.18

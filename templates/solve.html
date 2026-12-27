@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block title %}Solver – Math Master{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+
+  <!-- Header -->
+  <div class="mb-10">
+    <h1 class="text-4xl font-bold gradient-text mb-2">Math Solver</h1>
+    <p class="text-slate-400">Enter any equation or expression and choose an operation.</p>
+  </div>
+
+  <!-- ── Input Form ──────────────────────────────────────────────────── -->
+  <div class="glass rounded-2xl p-8 mb-8">
+    <form method="POST" id="solver-form">
+      {% csrf_token %}
+
+      <!-- Mode selector -->
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-slate-300 mb-3">Operation</label>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="mode-tabs">
+          {% for m, label, icon in modes %}
+          <button type="button" data-mode="{{ m }}"
+            class="mode-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition-all
+                   {% if form_data.mode == m or not form_data and m == 'equation' %}
+                     bg-indigo-600 border-indigo-500 text-white
+                   {% else %}
+                     border-slate-600 text-slate-400 hover:border-indigo-500/50 hover:text-slate-200
+                   {% endif %}">
+            {{ icon }} {{ label }}
+          </button>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="mode" id="mode-input"
+               value="{{ form_data.mode|default:'equation' }}">
+      </div>
+
+      <!-- Equation input -->
+      <div class="mb-6">
+        <label for="equation" class="block text-sm font-medium text-slate-300 mb-2">
+          Expression / Equation
+          <span id="input-hint" class="text-slate-500 font-normal ml-2 text-xs"></span>
+        </label>
+        <input type="text" id="equation" name="equation"
+               value="{{ form_data.equation|default:'' }}"
+               placeholder="e.g.  x**2 - 5*x + 6  or  x**2 - 5*x + 6 = 0"
+               class="input-field w-full px-4 py-3 rounded-xl text-base font-mono" />
+        <p class="mt-2 text-slate-500 text-xs">
+          Use Python/SymPy syntax: <code class="text-indigo-400">**</code> for powers,
+          <code class="text-indigo-400">*</code> for multiply, <code class="text-indigo-400">sqrt(x)</code>,
+          <code class="text-indigo-400">sin(x)</code>, <code class="text-indigo-400">exp(x)</code>,
+          <code class="text-indigo-400">log(x)</code>
+        </p>
+      </div>
+
+      <!-- Variable + Limit point row -->
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <label for="solve_for" class="block text-sm font-medium text-slate-300 mb-2">Variable</label>
+          <input type="text" id="solve_for" name="solve_for"
+                 value="{{ form_data.solve_for|default:'x' }}"
+                 placeholder="x"
+                 class="input-field w-full px-4 py-3 rounded-xl font-mono" />
+        </div>
+        <div id="limit-point-group" class="hidden">
+          <label for="limit_point" class="block text-sm font-medium text-slate-300 mb-2">Limit point</label>
+          <input type="text" id="limit_point" name="limit_point"
+                 value="{{ form_data.limit_point|default:'0' }}"
+                 placeholder="0 or oo"
+                 class="input-field w-full px-4 py-3 rounded-xl font-mono" />
+        </div>
+      </div>
+
+      <button type="submit"
+              class="btn-primary w-full sm:w-auto px-10 py-3 rounded-xl font-semibold text-white text-sm">
+        ⚡ Compute
+      </button>
+    </form>
+  </div>
+
+
+  <!-- ── Error ──────────────────────────────────────────────────────── -->
+  {% if error %}
+  <div class="glass border border-red-500/30 rounded-2xl p-5 mb-8 flex gap-3">
+    <span class="text-red-400 text-xl flex-shrink-0">⚠</span>
+    <div>
+      <p class="text-red-300 font-medium mb-1">Computation Error</p>
+      <p class="text-slate-400 text-sm">{{ error }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+
+  <!-- ── Result ─────────────────────────────────────────────────────── -->
+  {% if result %}
+  <div class="result-card rounded-2xl p-8 mb-8">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-xl font-bold text-slate-100">Result</h2>
+      <button onclick="copyResult()" class="px-4 py-1.5 rounded-lg text-xs font-medium border border-slate-600 text-slate-400 hover:border-indigo-500 hover:text-indigo-400 transition">
+        Copy
+      </button>
+    </div>
+    {% for r in result %}
+    <div class="bg-slate-900/60 rounded-xl px-6 py-4 mb-3 font-mono text-lg text-indigo-300 break-all select-all" id="result-text-{{ forloop.counter }}">
+      {{ r }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+
+  <!-- ── Steps ──────────────────────────────────────────────────────── -->
+  {% if steps %}
+  <div class="glass rounded-2xl p-8 mb-8">
+    <h2 class="text-xl font-bold text-slate-100 mb-5">Step-by-step solution</h2>
+    <ol class="space-y-3">
+      {% for step in steps %}
+      <li class="step-card rounded-r-xl px-5 py-3 flex gap-4 items-start">
+        <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+          {{ forloop.counter }}
+        </span>
+        <span class="text-slate-300 text-sm font-mono leading-relaxed">{{ step }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <!-- Print / Export -->
+    <div class="mt-6 flex gap-3">
+      <button onclick="window.print()"
+              class="px-5 py-2 rounded-xl text-sm font-medium border border-slate-600 text-slate-400 hover:border-indigo-500 hover:text-indigo-400 transition">
+        🖨 Print solution
+      </button>
+    </div>
+  </div>
+  {% endif %}
+
+
+  <!-- ── Example inputs ─────────────────────────────────────────────── -->
+  {% if not result and not error %}
+  <div class="glass rounded-2xl p-8">
+    <h2 class="text-lg font-semibold text-slate-200 mb-4">Try an example</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {% for ex in examples %}
+      <button onclick="fillExample('{{ ex.eq }}','{{ ex.mode }}','{{ ex.var }}')"
+              class="text-left px-4 py-3 rounded-xl border border-slate-700 hover:border-indigo-500/50 hover:bg-indigo-500/5 transition group">
+        <p class="text-slate-300 text-sm font-medium group-hover:text-indigo-300">{{ ex.label }}</p>
+        <p class="text-slate-500 text-xs font-mono mt-0.5">{{ ex.eq }}</p>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  const modes = {{ modes_json|safe }};
+
+  // ── Mode tab switching ──────────────────────────────────────────────
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600','border-indigo-500','text-white');
+        b.classList.add('border-slate-600','text-slate-400');
+      });
+      btn.classList.add('bg-indigo-600','border-indigo-500','text-white');
+      btn.classList.remove('border-slate-600','text-slate-400');
+
+      const mode = btn.dataset.mode;
+      document.getElementById('mode-input').value = mode;
+
+      // Show limit point only when needed
+      document.getElementById('limit-point-group').classList.toggle('hidden', mode !== 'limit');
+
+      // Update placeholder hint
+      const hints = {
+        equation:   'e.g.  x**2 - 5*x + 6 = 0',
+        derivative: 'e.g.  x**3 + sin(x)',
+        integral:   'e.g.  x**2 + cos(x)',
+        simplify:   'e.g.  (x**2 - 1)/(x - 1)',
+        limit:      'e.g.  sin(x)/x',
+      };
+      document.getElementById('equation').placeholder = hints[mode] || '';
+    });
+  });
+
+  // Pre-select mode from URL or form
+  const savedMode = document.getElementById('mode-input').value;
+  document.querySelector(`[data-mode="${savedMode}"]`)?.click();
+
+  // ── Fill example ───────────────────────────────────────────────────
+  function fillExample(eq, mode, varName) {
+    document.getElementById('equation').value   = eq;
+    document.getElementById('solve_for').value  = varName || 'x';
+    document.querySelector(`[data-mode="${mode}"]`)?.click();
+  }
+
+  // Auto-submit if ?auto=1
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('auto') === '1') {
+    const eq   = params.get('equation');
+    const mode = params.get('mode');
+    const v    = params.get('solve_for');
+    if (eq) {
+      fillExample(eq, mode || 'equation', v || 'x');
+      document.getElementById('solver-form').submit();
+    }
+  }
+
+  // ── Copy result ────────────────────────────────────────────────────
+  function copyResult() {
+    const el = document.getElementById('result-text-1');
+    if (el) {
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        const btn = event.target;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    }
+  }
+</script>
+{% endblock %}

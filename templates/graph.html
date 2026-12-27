@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% block title %}Grapher – Math Master{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold gradient-text mb-2">Function Grapher</h1>
+    <p class="text-slate-400">Plot one or more functions interactively. Zoom, pan, and export.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- ── Controls ──────────────────────────────────────────────────── -->
+    <div class="space-y-5">
+
+      <!-- Expressions -->
+      <div class="glass rounded-2xl p-6">
+        <h2 class="font-semibold text-slate-200 mb-4 text-sm uppercase tracking-wider">Functions</h2>
+
+        <div id="expr-list" class="space-y-2 mb-4">
+          <!-- Expression rows injected by JS -->
+        </div>
+
+        <button onclick="addExpression()"
+                class="w-full px-4 py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-400 text-sm
+                       hover:border-indigo-500/60 hover:text-indigo-400 transition">
+          + Add function
+        </button>
+      </div>
+
+      <!-- X Range -->
+      <div class="glass rounded-2xl p-6">
+        <h2 class="font-semibold text-slate-200 mb-4 text-sm uppercase tracking-wider">X Range</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500 mb-1 block">Min</label>
+            <input type="number" id="x-min" value="-10" step="1"
+                   class="input-field w-full px-3 py-2 rounded-xl text-sm font-mono" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 mb-1 block">Max</label>
+            <input type="number" id="x-max" value="10" step="1"
+                   class="input-field w-full px-3 py-2 rounded-xl text-sm font-mono" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Graph type -->
+      <div class="glass rounded-2xl p-6">
+        <h2 class="font-semibold text-slate-200 mb-4 text-sm uppercase tracking-wider">Style</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-gtype="line"   onclick="setGraphType(this)" class="gtype-btn active-gtype px-3 py-2 rounded-xl text-xs font-medium border">Line</button>
+          <button data-gtype="scatter" onclick="setGraphType(this)" class="gtype-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-600 text-slate-400 hover:border-indigo-500/50 transition">Scatter</button>
+          <button data-gtype="area"    onclick="setGraphType(this)" class="gtype-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-600 text-slate-400 hover:border-indigo-500/50 transition">Area</button>
+        </div>
+      </div>
+
+      <!-- Plot button -->
+      <button onclick="plotGraph()"
+              class="btn-primary w-full py-3.5 rounded-xl font-semibold text-white text-sm">
+        ⚡ Plot
+      </button>
+
+      <!-- Export buttons -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="exportPNG()"
+                class="px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-600 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-400 transition">
+          ⬇ PNG
+        </button>
+        <button onclick="exportSVG()"
+                class="px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-600 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-400 transition">
+          ⬇ SVG
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ── Graph canvas ───────────────────────────────────────────────── -->
+    <div class="lg:col-span-2">
+      <div class="glass rounded-2xl p-4 h-full min-h-[520px] flex flex-col">
+
+        <!-- Status bar -->
+        <div class="flex items-center justify-between mb-3">
+          <span id="graph-status" class="text-xs text-slate-500">Enter a function and click Plot</span>
+          <div id="loading-spinner" class="hidden">
+            <div class="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div id="graph-error" class="hidden mb-3 px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs"></div>
+
+        <!-- Plot area -->
+        <div id="plot-container" class="flex-1 rounded-xl overflow-hidden bg-slate-900/50" style="min-height:460px;">
+          <!-- Plotly renders here -->
+          <div id="plotly-chart" style="width:100%; height:100%; min-height:460px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ── Quick examples ─────────────────────────────────────────────── -->
+  <div class="mt-8 glass rounded-2xl p-6">
+    <h2 class="font-semibold text-slate-200 mb-4">Quick examples</h2>
+    <div class="flex flex-wrap gap-2">
+      {% for ex in graph_examples %}
+      <button onclick="quickExample({{ ex.exprs|safe }}, {{ ex.x_min }}, {{ ex.x_max }})"
+              class="px-4 py-2 rounded-xl text-xs font-medium border border-slate-700 text-slate-400 hover:border-indigo-500/50 hover:text-indigo-300 transition font-mono">
+        {{ ex.label }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  // ── Colour palette ─────────────────────────────────────────────────
+  const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#ec4899'];
+  let expressions = [];
+  let graphType   = 'line';
+  let exprCount   = 0;
+
+  // ── Init ───────────────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    addExpression('sin(x)');
+    addExpression('cos(x)');
+    drawEmptyChart();
+  });
+
+  function drawEmptyChart() {
+    Plotly.newPlot('plotly-chart', [], getLayout(), {
+      responsive: true,
+      displayModeBar: true,
+      modeBarButtonsToRemove: ['lasso2d','select2d'],
+      toImageButtonOptions: { format: 'png', filename: 'math_master_graph', scale: 2 },
+    });
+  }
+
+  // ── Expression management ──────────────────────────────────────────
+  function addExpression(defaultVal) {
+    const idx   = exprCount++;
+    const color = COLORS[idx % COLORS.length];
+    const val   = defaultVal || '';
+
+    const row = document.createElement('div');
+    row.id    = `expr-row-${idx}`;
+    row.className = 'flex items-center gap-2';
+    row.innerHTML = `
+      <div class="w-3 h-3 rounded-full flex-shrink-0" style="background:${color}"></div>
+      <input type="text" id="expr-${idx}" value="${val}"
+             placeholder="e.g. x**2"
+             class="input-field flex-1 px-3 py-2 rounded-xl text-sm font-mono" />
+      <button onclick="removeExpression(${idx})"
+              class="w-7 h-7 rounded-lg border border-slate-700 text-slate-500 hover:border-red-500/50 hover:text-red-400 transition text-xs flex items-center justify-center flex-shrink-0">
+        ✕
+      </button>
+    `;
+    document.getElementById('expr-list').appendChild(row);
+  }
+
+  function removeExpression(idx) {
+    const row = document.getElementById(`expr-row-${idx}`);
+    if (row) row.remove();
+  }
+
+  function getExpressions() {
+    return [...document.querySelectorAll('[id^="expr-"]')]
+      .map(el => el.value.trim())
+      .filter(Boolean);
+  }
+
+  // ── Graph type ─────────────────────────────────────────────────────
+  function setGraphType(btn) {
+    document.querySelectorAll('.gtype-btn').forEach(b => {
+      b.classList.remove('active-gtype','bg-indigo-600','border-indigo-500','text-white');
+      b.classList.add('border-slate-600','text-slate-400');
+    });
+    btn.classList.add('active-gtype','bg-indigo-600','border-indigo-500','text-white');
+    btn.classList.remove('border-slate-600','text-slate-400');
+    graphType = btn.dataset.gtype;
+  }
+
+  // ── Plotly layout ──────────────────────────────────────────────────
+  function getLayout() {
+    return {
+      paper_bgcolor: 'rgba(15,23,42,0)',
+      plot_bgcolor:  'rgba(15,23,42,0.6)',
+      font:  { color: '#94a3b8', family: 'Inter, sans-serif', size: 12 },
+      xaxis: {
+        gridcolor: '#1e293b', zerolinecolor: '#334155',
+        tickfont: { color: '#64748b' }, title: { text: 'x', font: { color: '#94a3b8' } },
+      },
+      yaxis: {
+        gridcolor: '#1e293b', zerolinecolor: '#334155',
+        tickfont: { color: '#64748b' }, title: { text: 'f(x)', font: { color: '#94a3b8' } },
+      },
+      legend: {
+        bgcolor: 'rgba(15,23,42,0.8)', bordercolor: '#334155',
+        borderwidth: 1, font: { color: '#cbd5e1' },
+      },
+      margin: { t: 20, l: 50, r: 20, b: 50 },
+      hovermode: 'x unified',
+      hoverlabel: { bgcolor: '#1e293b', bordercolor: '#334155', font: { color: '#e2e8f0' } },
+    };
+  }
+
+  // ── Plot ───────────────────────────────────────────────────────────
+  async function plotGraph() {
+    const exprs = getExpressions();
+    if (!exprs.length) { showError('Please enter at least one function.'); return; }
+
+    const xMin = parseFloat(document.getElementById('x-min').value);
+    const xMax = parseFloat(document.getElementById('x-max').value);
+    if (isNaN(xMin) || isNaN(xMax) || xMin >= xMax) {
+      showError('Invalid X range. Make sure min < max.'); return;
+    }
+
+    setLoading(true);
+    clearError();
+    setStatus('Computing…');
+
+    try {
+      const resp = await fetch('/graph/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expressions: exprs, x_min: xMin, x_max: xMax, graph_type: graphType }),
+      });
+
+      const data = await resp.json();
+      if (data.error) { showError(data.error); return; }
+
+      const traces = data.traces
+        .filter(t => !t.error)
+        .map((t, i) => ({
+          ...t,
+          line:  { color: COLORS[i % COLORS.length], width: 2.5, shape: 'spline' },
+          marker: { color: COLORS[i % COLORS.length], size: 4 },
+          connectgaps: false,
+          hovertemplate: `<b>${t.name}</b><br>x = %{x:.4f}<br>y = %{y:.4f}<extra></extra>`,
+        }));
+
+      const errors = data.traces.filter(t => t.error);
+      if (errors.length) showError('Errors: ' + errors.map(e => `${e.name}: ${e.error}`).join('; '));
+
+      Plotly.react('plotly-chart', traces, getLayout(), {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['lasso2d','select2d'],
+        toImageButtonOptions: { format: 'png', filename: 'math_master_graph', scale: 2 },
+      });
+
+      setStatus(`Plotted ${traces.length} function(s) · ${exprs.join(', ')}`);
+
+    } catch (e) {
+      showError('Network error: ' + e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ── Export ─────────────────────────────────────────────────────────
+  function exportPNG() {
+    Plotly.downloadImage('plotly-chart', { format: 'png', filename: 'math_master_graph', scale: 2, width: 1200, height: 800 });
+  }
+  function exportSVG() {
+    Plotly.downloadImage('plotly-chart', { format: 'svg', filename: 'math_master_graph', width: 1200, height: 800 });
+  }
+
+  // ── Quick examples ─────────────────────────────────────────────────
+  function quickExample(exprs, xMin, xMax) {
+    // Clear existing
+    document.getElementById('expr-list').innerHTML = '';
+    exprCount = 0;
+    exprs.forEach(e => addExpression(e));
+    document.getElementById('x-min').value = xMin;
+    document.getElementById('x-max').value = xMax;
+    plotGraph();
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────
+  function setLoading(on) {
+    document.getElementById('loading-spinner').classList.toggle('hidden', !on);
+  }
+  function setStatus(msg) {
+    document.getElementById('graph-status').textContent = msg;
+  }
+  function showError(msg) {
+    const el = document.getElementById('graph-error');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+  function clearError() {
+    document.getElementById('graph-error').classList.add('hidden');
+  }
+
+  // Style active graph type button on load
+  document.querySelector('.active-gtype').classList.add('bg-indigo-600','border-indigo-500','text-white');
+  document.querySelector('.active-gtype').classList.remove('border-slate-600','text-slate-400');
+</script>
+{% endblock %}
