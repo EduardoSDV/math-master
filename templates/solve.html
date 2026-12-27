@@ -43,10 +43,10 @@
         </label>
         <input type="text" id="equation" name="equation"
                value="{{ form_data.equation|default:'' }}"
-               placeholder="e.g.  x**2 - 5*x + 6  or  x**2 - 5*x + 6 = 0"
+               placeholder="e.g.  x^2 - 5*x + 6  or  x^2 - 5*x + 6 = 0"
                class="input-field w-full px-4 py-3 rounded-xl text-base font-mono" />
         <p class="mt-2 text-slate-500 text-xs">
-          Use Python/SymPy syntax: <code class="text-indigo-400">**</code> for powers,
+          Use <code class="text-indigo-400">^</code> for powers,
           <code class="text-indigo-400">*</code> for multiply, <code class="text-indigo-400">sqrt(x)</code>,
           <code class="text-indigo-400">sin(x)</code>, <code class="text-indigo-400">exp(x)</code>,
           <code class="text-indigo-400">log(x)</code>
@@ -112,7 +112,7 @@
   <!-- ── Steps ──────────────────────────────────────────────────────── -->
   {% if steps %}
   <div class="glass rounded-2xl p-8 mb-8">
-    <h2 class="text-xl font-bold text-slate-100 mb-5">Step-by-step solution</h2>
+    <h2 class="text-xl font-bold text-slate-100 mb-5">Main steps</h2>
     <ol class="space-y-3">
       {% for step in steps %}
       <li class="step-card rounded-r-xl px-5 py-3 flex gap-4 items-start">
@@ -177,10 +177,10 @@
 
       // Update placeholder hint
       const hints = {
-        equation:   'e.g.  x**2 - 5*x + 6 = 0',
-        derivative: 'e.g.  x**3 + sin(x)',
-        integral:   'e.g.  x**2 + cos(x)',
-        simplify:   'e.g.  (x**2 - 1)/(x - 1)',
+        equation:   'e.g.  x^2 - 5*x + 6 = 0',
+        derivative: 'e.g.  x^3 + sin(x)',
+        integral:   'e.g.  x^2 + cos(x)',
+        simplify:   'e.g.  (x^2 - 1)/(x - 1)',
         limit:      'e.g.  sin(x)/x',
       };
       document.getElementById('equation').placeholder = hints[mode] || '';

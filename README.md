@@ -1,86 +1,61 @@
-# Math Master 🧮
+# Math Master
 
-Interactive math solver and function visualizer built with Django, SymPy, and Plotly.
+A website that solves equations, derivatives, integrals and limits, and draws graphs.
+
+![Two functions drawn in the grapher](docs/graph.png)
+
+**Built with:** Python, Django, SymPy, NumPy, and Plotly.js
 
 ## Features
 
-| Feature | Description |
-|---|---|
-| **Equation Solver** | Solve algebraic & trigonometric equations with step-by-step solutions |
-| **Differentiation** | Symbolic derivatives using SymPy's `diff()` |
-| **Integration** | Indefinite integrals with `+C` |
-| **Simplification** | Factor, expand, and simplify expressions |
-| **Limits** | Evaluate limits at any point (including infinity) |
-| **Graph Visualizer** | Plot multiple functions interactively with Plotly |
-| **Export** | Download graphs as PNG or SVG |
+- **Solver:** equations, derivatives, integrals, simplifying and limits, with the main steps shown
+- **Grapher:** up to eight functions at once, with zoom and export to PNG or SVG
+- **Normal math typing:** `2x^2 + 3(x - 1)` works
+- **Clear messages** when something can't be read or solved
 
----
+## Safe input
 
-## Quick Start
+SymPy's usual way to read text, `sympify`, runs it as Python code, so a visitor could take over the server. [parser.py](solver/parser.py) reads the text into a tree instead and accepts only numbers, single letters, basic operators and a short list of functions. It also refuses input built to use up memory, such as `9^9^9`. The tests try both kinds of attack.
 
-### 1. Clone the project
+## Run it
 
-```bash
-git clone https://github.com/EduardoSDV/math-master.git
-cd math-master
+Requires Python 3.10 or newer, and an internet connection for the page styles and graphs.
+
 ```
-
-### 2. Create a virtual environment (recommended)
-
-```bash
-python3 -m venv venv
-source venv/bin/activate        # macOS / Linux
-venv\Scripts\activate           # Windows
-```
-
-### 3. Install dependencies
-
-```bash
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 4. Run the development server
-
-```bash
 python manage.py runserver
 ```
 
-Open your browser at **http://127.0.0.1:8000**
+Then open http://127.0.0.1:8000. There is no database to set up.
 
----
+## What you can type
 
-## Input Syntax (SymPy)
-
-Use standard Python / SymPy math notation:
-
-| Math | Input |
+| Math | Type |
 |---|---|
-| x² | `x**2` |
+| x² | `x^2` or `x**2` |
 | √x | `sqrt(x)` |
-| sin(x) | `sin(x)` |
-| e^x | `exp(x)` |
-| ln(x) | `log(x)` |
-| x = 5 | `x - 5 = 0` or `x - 5` |
+| eˣ | `exp(x)` or `e^x` |
+| ln x | `log(x)` or `ln(x)` |
 | ∞ | `oo` |
 
----
+## Run the tests
 
-## Tech Stack
+```
+python manage.py test
+```
 
-- **Backend** – Django 4.x, SymPy, NumPy
-- **Frontend** – Tailwind CSS (CDN), Plotly.js (CDN)
-- **Fonts** – Inter (Google Fonts)
+## Project structure
 
----
+```
+solver/parser.py       Turns typed math into SymPy without running it
+solver/calculator.py   Solves, differentiates, integrates and plots
+solver/views.py        Web pages and the graph API
+solver/tests.py        Automated tests
+templates/             HTML pages
+```
 
-## Deployment (Render / Heroku)
+## Limitations
 
-**Fix this first:** the solver passes typed input to SymPy's `sympify`, which can run it as Python code. Only run the app on your own computer until that is replaced with a safe parser.
-
-1. Add `gunicorn` to requirements.txt
-2. Set `DEBUG=False` in settings.py, and put a secret key in the `DJANGO_SECRET_KEY` environment variable
-3. Point your platform to `gunicorn mathmaster.wsgi`
-
----
-
-*Built by Eduardo Suarez · Portfolio project*
+A hard problem can take SymPy a long time and there is no time limit yet, so add one before putting this on a public server. To turn off debug mode, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
