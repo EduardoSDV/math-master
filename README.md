@@ -53,6 +53,7 @@ python manage.py test
 ```
 solver/parser.py       Turns typed math into SymPy without running it
 solver/calculator.py   Solves, differentiates, integrates and plots
+solver/time_limit.py   Stops a problem that takes too long
 solver/views.py        Web pages and the graph API
 solver/tests.py        Automated tests
 templates/             HTML pages
@@ -60,4 +61,4 @@ templates/             HTML pages
 
 ## Limitations
 
-A hard problem can take SymPy a long time and there is no time limit yet, so add one before putting this on a public server. To turn off debug mode, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
+A hard problem can take SymPy a long time, so each problem gets at most 10 seconds (`TIME_LIMIT` in [calculator.py](solver/calculator.py)). After that it is stopped and the visitor is told that it took too long. Each problem runs in its own Python process, so it can really be stopped, but starting that process adds about a third of a second to every answer. Graphs have no time limit. To turn off debug mode, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.

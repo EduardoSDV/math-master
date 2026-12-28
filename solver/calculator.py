@@ -5,15 +5,27 @@ import math
 import numpy as np
 import sympy as sp
 
+from . import time_limit
 from .parser import MathInputError, parse, parse_variable
 
 MAX_GRAPHS = 8
 MAX_POINTS = 2000
 MAX_HEIGHT = 1e6
+TIME_LIMIT = 10  # seconds that one problem may take before it is stopped
 
 
 def compute(mode, text, variable='x', limit_point='0'):
-    """Return (results, steps), both lists of strings."""
+    """Return (results, steps), both lists of strings. Stops after TIME_LIMIT seconds."""
+    try:
+        return time_limit.run(_compute, (mode, text, variable, limit_point), TIME_LIMIT)
+    except time_limit.TimeLimitExceeded:
+        raise MathInputError(
+            f'This one is taking too long, so it was stopped after {TIME_LIMIT} seconds. '
+            'Try a simpler problem.'
+        ) from None
+
+
+def _compute(mode, text, variable, limit_point):
     if mode not in OPERATIONS:
         raise MathInputError('Unknown operation.')
     var = parse_variable(variable)
