@@ -61,4 +61,4 @@ templates/             HTML pages
 
 ## Limitations
 
-A hard problem can take SymPy a long time, so each problem gets at most 10 seconds (`TIME_LIMIT` in [calculator.py](solver/calculator.py)). After that it is stopped and the visitor is told that it took too long. Each problem runs in its own Python process, so it can really be stopped, but starting that process adds about a third of a second to every answer. Graphs have no time limit. To turn off debug mode, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
+A hard problem can take SymPy a long time, so each problem gets at most 10 seconds (`TIME_LIMIT` in [calculator.py](solver/calculator.py)). After that it is stopped and the visitor is told that it took too long. Each problem runs in its own Python process, so it can really be stopped, but starting that process makes every answer slower: by about 0.45 seconds on Linux and 0.9 seconds on Windows, measured on one computer. Graphs have no time limit. To turn off debug mode, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
