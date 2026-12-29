@@ -32,6 +32,20 @@ python manage.py runserver
 
 Then open http://127.0.0.1:8000. There is no database to set up.
 
+## Serve the site
+
+For development, `python manage.py runserver` is enough. For a real site, point any WSGI server at `mathmaster.wsgi:application`, for example:
+
+```
+gunicorn mathmaster.wsgi:application              # macOS/Linux
+waitress-serve mathmaster.wsgi:application        # also works on Windows
+uwsgi --http :8000 --module mathmaster.wsgi:application
+```
+
+With Apache, mod_wsgi needs `WSGIScriptAlias / /path/to/math-master/mathmaster/wsgi.py`. None of these servers is in requirements.txt, so install the one you choose. Set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` first.
+
+Each problem runs in a separate Python process (see Limitations). Under uWSGI or mod_wsgi, `sys.executable` may be the server's own program instead of Python, so [time_limit.py](solver/time_limit.py) finds the real Python by itself. This was tested by faking a wrong `sys.executable`, not on a real uWSGI or mod_wsgi server.
+
 ## What you can type
 
 | Math | Type |

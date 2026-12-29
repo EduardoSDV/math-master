@@ -2,6 +2,7 @@
 
 import glob
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -82,6 +83,40 @@ class TimeLimitTests(SimpleTestCase):
 
         self.assertContains(ask(*HARD[0]), 'too long')
         self.assertContains(ask('equation', 'x^2 = 4'), 'x = -2')
+
+
+# Run in a fresh Python, because multiprocessing reads sys.executable only once.
+WRONG_EXECUTABLE = """
+import sys
+sys.executable = sys.argv[1]
+import os, threading
+os.environ['DJANGO_SETTINGS_MODULE'] = 'mathmaster.settings'
+import django
+django.setup()
+from solver.calculator import compute
+answer = []
+thread = threading.Thread(target=lambda: answer.append(compute('equation', 'x^2 = 4')[0]))
+thread.start()
+thread.join()
+print(answer)
+"""
+
+
+class WrongExecutableTests(SimpleTestCase):
+    """Under uWSGI or mod_wsgi, sys.executable can be the server's program, or empty."""
+
+    def test_a_problem_is_still_answered(self):
+        project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        wrong = ['', os.path.join(project, 'manage.py'), os.path.join(project, 'no-such-program')]
+        if sys.platform != 'win32':
+            wrong += ['/bin/false', '/bin/true']
+        for executable in wrong:
+            with self.subTest(executable):
+                done = subprocess.run(
+                    [sys.executable, '-c', WRONG_EXECUTABLE, executable],
+                    cwd=project, capture_output=True, text=True, timeout=60,
+                )
+                self.assertIn("['x = -2', 'x = 2']", done.stdout, done.stderr)
 
 
 class NormalLimitTests(SimpleTestCase):
