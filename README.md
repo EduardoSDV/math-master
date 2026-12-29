@@ -42,7 +42,7 @@ waitress-serve mathmaster.wsgi:application        # also works on Windows
 uwsgi --http :8000 --module mathmaster.wsgi:application
 ```
 
-With Apache, mod_wsgi needs `WSGIScriptAlias / /path/to/math-master/mathmaster/wsgi.py`. None of these servers is in requirements.txt, so install the one you choose. Set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` first.
+With Apache, mod_wsgi needs `WSGIScriptAlias / /path/to/math-master/mathmaster/wsgi.py` and `WSGIPythonPath /path/to/math-master`. [Django's guide](https://docs.djangoproject.com/en/4.2/howto/deployment/wsgi/modwsgi/) shows the rest. None of these servers is in requirements.txt, so install the one you choose. Set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` first.
 
 Each problem runs in a separate Python process (see Limitations). Under uWSGI or mod_wsgi, `sys.executable` may be the server's own program instead of Python, so [time_limit.py](solver/time_limit.py) finds the real Python by itself. This was tested by faking a wrong `sys.executable`, not on a real uWSGI or mod_wsgi server.
 
