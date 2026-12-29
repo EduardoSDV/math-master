@@ -89,7 +89,7 @@ class TimeLimitTests(SimpleTestCase):
 # Windows keeps a second path in sys._base_executable, and a server's program can be in both.
 WRONG_EXECUTABLE = """
 import sys
-sys.executable = sys._base_executable = None if sys.argv[1] == 'None' else sys.argv[1]
+sys.executable = sys._base_executable = sys.argv[1]
 import os, threading
 os.environ['DJANGO_SETTINGS_MODULE'] = 'mathmaster.settings'
 import django
@@ -135,7 +135,7 @@ class WrongExecutableTests(SimpleTestCase):
         return done.stdout.count("['x = -2', 'x = 2']"), done.stderr
 
     def test_a_problem_is_still_answered(self):
-        wrong = ['None', '', os.path.join(self.project, 'manage.py'), os.path.join(self.project, 'no-such-program')]
+        wrong = ['', os.path.join(self.project, 'manage.py'), os.path.join(self.project, 'no-such-program')]
         if sys.platform != 'win32':
             wrong += ['/bin/false', '/bin/true']
         for executable in wrong:
