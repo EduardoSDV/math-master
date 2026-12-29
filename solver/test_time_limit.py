@@ -86,18 +86,37 @@ class TimeLimitTests(SimpleTestCase):
 
 
 # Run in a fresh Python, because multiprocessing reads sys.executable only once.
+# Windows keeps a second path in sys._base_executable, and a server's program can be in both.
 WRONG_EXECUTABLE = """
 import sys
-sys.executable = sys.argv[1]
+sys.executable = sys._base_executable = None if sys.argv[1] == 'None' else sys.argv[1]
 import os, threading
 os.environ['DJANGO_SETTINGS_MODULE'] = 'mathmaster.settings'
 import django
 django.setup()
 from solver.calculator import compute
 answer = []
-thread = threading.Thread(target=lambda: answer.append(compute('equation', 'x^2 = 4')[0]))
+def ask():
+    answer.append(compute('equation', 'x^2 = 4')[0])
+"""
+ONE_VISITOR = WRONG_EXECUTABLE + """
+thread = threading.Thread(target=ask)
 thread.start()
 thread.join()
+print(answer)
+"""
+# The second one comes while the first is still telling multiprocessing which Python to use.
+TWO_VISITORS = WRONG_EXECUTABLE + """
+import time
+from solver import time_limit
+tell = time_limit._context.set_executable
+time_limit._context.set_executable = lambda path: (time.sleep(1), tell(path))
+threads = [threading.Thread(target=ask) for visitor in range(2)]
+for thread in threads:
+    thread.start()
+    time.sleep(0.3)
+for thread in threads:
+    thread.join()
 print(answer)
 """
 
@@ -105,18 +124,28 @@ print(answer)
 class WrongExecutableTests(SimpleTestCase):
     """Under uWSGI or mod_wsgi, sys.executable can be the server's program, or empty."""
 
+    project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def answers(self, script, executable):
+        done = subprocess.run(
+            [sys.executable, '-c', script, executable],
+            cwd=self.project, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.count("['x = -2', 'x = 2']"), done.stderr
+
     def test_a_problem_is_still_answered(self):
-        project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        wrong = ['', os.path.join(project, 'manage.py'), os.path.join(project, 'no-such-program')]
+        wrong = ['None', '', os.path.join(self.project, 'manage.py'), os.path.join(self.project, 'no-such-program')]
         if sys.platform != 'win32':
             wrong += ['/bin/false', '/bin/true']
         for executable in wrong:
             with self.subTest(executable):
-                done = subprocess.run(
-                    [sys.executable, '-c', WRONG_EXECUTABLE, executable],
-                    cwd=project, capture_output=True, text=True, timeout=60,
-                )
-                self.assertIn("['x = -2', 'x = 2']", done.stdout, done.stderr)
+                answered, errors = self.answers(ONE_VISITOR, executable)
+                self.assertEqual(answered, 1, errors)
+
+    def test_visitors_at_the_same_time_all_get_an_answer(self):
+        answered, errors = self.answers(TWO_VISITORS, os.path.join(self.project, 'no-such-program'))
+        self.assertEqual(answered, 2, errors)
 
 
 class NormalLimitTests(SimpleTestCase):

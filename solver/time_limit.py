@@ -57,8 +57,13 @@ def _find_interpreter():
 def _use_interpreter():
     global _interpreter
     if _interpreter is None:
-        _interpreter = _find_interpreter()
-        _context.set_executable(_interpreter)
+        # Python may not know its own path. On Windows multiprocessing can't handle None there.
+        for name in ('executable', '_base_executable'):
+            if getattr(sys, name, '') is None:
+                setattr(sys, name, '')
+        found = _find_interpreter()
+        _context.set_executable(found)
+        _interpreter = found  # last, so that no other visitor's thread goes on before it is set
 
 
 class TimeLimitExceeded(Exception):
