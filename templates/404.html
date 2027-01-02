@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Math Master – Page not found{% endblock %}
+
+{% block content %}
+<section class="glass max-w-xl mx-auto my-10 rounded-2xl p-8 sm:p-12 text-center">
+  <h1 class="gradient-text text-3xl sm:text-4xl font-extrabold mb-4">404 – Page not found</h1>
+  <p class="text-lg text-slate-400 mb-8">There’s nothing at this address.</p>
+  <div class="flex flex-wrap justify-center gap-4">
+    <a href="/solve/" class="btn-primary px-8 py-3.5 rounded-xl font-semibold text-white text-sm">
+      Open Solver →
+    </a>
+    <a href="/graph/" class="btn-primary px-8 py-3.5 rounded-xl font-semibold text-white text-sm">
+      Open Grapher →
+    </a>
+  </div>
+</section>
+{% endblock %}

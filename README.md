@@ -14,6 +14,7 @@ A website that solves equations, derivatives, integrals and limits, and draws gr
 - **Grapher:** up to eight functions at once, with zoom and export to PNG or SVG
 - **Normal math typing:** `2x^2 + 3(x - 1)` works
 - **Clear messages** when something can't be read or solved
+- **Own 404 page** in the site's style, with links to the solver and grapher, for addresses that don't exist. It is only shown when DEBUG is off (`DJANGO_DEBUG=0`). With DEBUG on, Django shows its own debug page.
 
 ## Safe input
 
@@ -51,10 +52,15 @@ Each problem runs in a separate Python process (see Limitations). Under uWSGI or
 | Math | Type |
 |---|---|
 | x² | `x^2` or `x**2` |
-| √x | `sqrt(x)` |
+| √x | `sqrt(x)` or `√x`, e.g. `√(2x)`, `√2` |
 | eˣ | `exp(x)` or `e^x` |
 | ln x | `log(x)` or `ln(x)` |
-| ∞ | `oo` |
+| π | `pi` or `π` |
+| ∞ | `oo` or `∞` |
+| a × b | `a*b`, `a×b` or `a·b` |
+| a ÷ b | `a/b` or `a÷b` |
+
+Without brackets, √ takes only the next number, letter or constant, so `√2x` means √2·x.
 
 ## Run the tests
 

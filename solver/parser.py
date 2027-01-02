@@ -39,14 +39,37 @@ def parse(text):
         raise MathInputError('Please enter an expression.')
     if len(text) > MAX_LENGTH:
         raise MathInputError(f'Please keep expressions under {MAX_LENGTH} characters.')
+    typed = text
     text = text.replace('^', '**')
+    text = _ascii_symbols(text)
     # Allow 2x and 2(x + 1), but leave names such as log2 alone.
     text = re.sub(r'(?<![\w.])(\d+(?:\.\d+)?)\s*(?=[A-Za-z(])', r'\1*', text)
     try:
         tree = ast.parse(text, mode='eval')
     except (SyntaxError, ValueError, RecursionError, MemoryError):
-        raise MathInputError(f'"{text}" is not complete. Check the brackets and operators.') from None
+        raise MathInputError(f'"{typed}" is not complete. Check the brackets and operators.') from None
     return _convert(tree.body)
+
+
+# What follows a bare √: a number, π, a constant name or one letter. A name must
+# end there, so √pix or √sin(x) is not split up but refused.
+_ROOT_OPERAND = re.compile(r'√(\d+(?:\.\d+)?|π|(?:pi|e|E|[A-Za-z])(?![A-Za-z0-9_]))')
+
+
+def _root(match):
+    operand = 'pi' if match.group(1) == 'π' else match.group(1)
+    following = match.string[match.end():match.end() + 1]
+    # √2x is sqrt(2)·x, as it is written by hand.
+    times = '*' if following and (following in '(√π' or following.isascii() and following.isalpha()) else ''
+    return f'sqrt({operand}){times}'
+
+
+def _ascii_symbols(text):
+    """Writes √ π ∞ × · ÷ the ASCII way, so the AST whitelist checks them as usual."""
+    text = _ROOT_OPERAND.sub(_root, text).replace('√(', 'sqrt(')
+    text = text.replace('π', 'pi').replace('∞', 'oo')
+    # The spaces keep ×× or ÷÷ from turning into the operators ** or //.
+    return text.replace('×', ' * ').replace('·', ' * ').replace('÷', ' / ')
 
 
 def _convert(node):
